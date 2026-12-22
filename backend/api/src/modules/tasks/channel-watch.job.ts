@@ -45,7 +45,7 @@ export class ChannelWatchJob implements OnApplicationBootstrap, OnModuleDestroy 
     this.worker.on("error", (error) => this.logger.warn(JSON.stringify({ module: "tasks", event: "channel_watch_worker_error", reason: error.message })));
     try {
       // Планировщик с тем же id идемпотентен: перезапуск и соседние реплики не заводят второе расписание.
-      await this.queue.upsertJobScheduler("tick", { every: TICK_MS }, { name: "tick" });
+      await this.queue.upsertJobScheduler("tick", { every: TICK_MS }, { name: "tick", opts: { removeOnComplete: 100, removeOnFail: 100 } });
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({ module: "tasks", event: "channel_watch_schedule_failed", reason: error instanceof Error ? error.message : "unknown" }));
     }
