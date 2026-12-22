@@ -41,7 +41,7 @@ export class SeasonCloseJob implements OnApplicationBootstrap, OnModuleDestroy {
     // Без обработчика ошибка соединения воркера роняла бы процесс.
     this.worker.on("error", (error) => this.logger.warn(JSON.stringify({ module: "seasons", event: "worker_error", reason: error.message })));
     try {
-      await this.queue.upsertJobScheduler(SCHEDULER_ID, { every: EVERY_MS }, { name: "close" });
+      await this.queue.upsertJobScheduler(SCHEDULER_ID, { every: EVERY_MS }, { name: "close", opts: { removeOnComplete: 100, removeOnFail: 100 } });
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({ module: "seasons", event: "schedule_failed", reason: error instanceof Error ? error.message : "unknown" }));
     }
