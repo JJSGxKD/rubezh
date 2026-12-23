@@ -271,7 +271,7 @@ export class OperationsService {
           const premiumSource = `loan-premium:${loan.loanId}`;
           const premiumReversalSource = `${sourceKey}:loan-premium`;
           if (await this.repository.entryExists(premiumSource) && !(await this.repository.entryExists(premiumReversalSource))) {
-            await this.ledger.reverse(premiumSource, premiumReversalSource, new Date(input.at), `Сторно премии займа: ${input.note}`, ledgerActor);
+            await this.ledger.reverse(premiumSource, premiumReversalSource, new Date(input.at), `Сторно премии займа: ${input.note}`.slice(0, 500), ledgerActor);
           }
         }
       }
