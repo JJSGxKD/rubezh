@@ -122,7 +122,7 @@ services:
     restart: unless-stopped
     # appendonly — лидерборды и очереди переживают перезапуск; источник истины
     # у лидерборда всё равно Postgres (docs/14-scalability.md §4.3).
-    command: redis-server --appendonly yes --appendfsync everysec --maxmemory 384mb --maxmemory-policy noeviction
+    command: redis-server --appendonly yes --appendfsync everysec --maxmemory 1gb --maxmemory-policy noeviction
     volumes:
       - redis-data:/data
     networks: [data]
