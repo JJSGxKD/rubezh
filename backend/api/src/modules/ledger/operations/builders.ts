@@ -122,10 +122,15 @@ function buildLoan(a: Assembly, input: OperationInputOf<"loan">): BuildResult {
   const principal = a.amount(input.amount, to.currency, "Сумма займа");
   const premium = a.amount(input.premium, to.currency, "Премия", "nonnegative");
   if (principal === null || premium === null || slug === null) return a.finish({ estimate: [] });
+  // Премия — стоимость заёмных денег: отдельный расход и часть обязательства кредитору.
+  // Поэтому погашение транша закрывает реальное сальдо займа и не уводит счёт в дебет.
+  const premiumArticle = premium > 0n ? a.article("loan_premium", "expense") : null;
+  if (premium > 0n && premiumArticle === null) return a.finish({ estimate: [] });
   const accountId = `loan.${slug}.${to.currency}`;
   a.serviceAccounts.set(accountId, { accountId, type: "liability", currency: to.currency, name: `Заём: ${lender}` });
   a.lines.add(to.accountId, principal);
-  a.lines.add(accountId, -principal);
+  a.lines.add(accountId, -(principal + premium));
+  if (premiumArticle !== null) a.articleLine(premiumArticle, to.currency, premium);
   a.meta.lender = lender;
   a.meta.premium = formatMinor(premium, currencySpec(to.currency));
   a.meta.repaymentBp = input.repaymentBp;
