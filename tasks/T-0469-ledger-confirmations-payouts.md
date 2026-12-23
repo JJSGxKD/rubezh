@@ -34,6 +34,16 @@ shared:
   - backend/api/src/modules/ledger/operations/approval.ts
   - backend/api/src/modules/ledger/operations/builder-kit.ts
   - backend/api/src/modules/ledger/periods/period-hooks.ts
+  - backend/api/src/modules/account-settings/account-settings.catalog.ts
+  - backend/api/src/modules/notifications-bot/bot-notify-sender.ts
+  - backend/api/test/ledger-operations.integration.test.ts
+  - backend/api/test/ledger-operations.test.ts
+  - backend/api/test/notifications-bot.test.ts
+  - backend/api/test/settings.test.ts
+  - packages/app-shell/src/i18n/ru-bot.json
+  - packages/app-shell/src/state/account-settings.ts
+  - packages/app-shell/src/state/bot-notifications.ts
+  - packages/app-shell/test/bot-notifications.test.ts
   - backend/api/src/modules/notifications-bot/bot-notify-rules.ts
   - backend/api/src/modules/notifications-bot/bot-notify-texts.ts
   - backend/api/src/modules/wipe/wipe-plan.ts
