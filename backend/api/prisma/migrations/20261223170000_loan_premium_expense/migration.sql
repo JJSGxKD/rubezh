@@ -27,12 +27,12 @@ WITH "adjustment_period" AS (
     date_trunc('month', now()),
     date_trunc('month', now()) + interval '120 months',
     interval '1 month'
-  ) AS month_start
+  ) AS months(month_start)
   WHERE NOT EXISTS (
     SELECT 1 FROM "ledger_period" p
-    WHERE p."period" = to_char(month_start, 'YYYY-MM') AND p."status" = 'closed'
+    WHERE p."period" = to_char(months.month_start, 'YYYY-MM') AND p."status" = 'closed'
   )
-  ORDER BY month_start
+  ORDER BY months.month_start
   LIMIT 1
 ),
 "legacy_premiums" AS (
