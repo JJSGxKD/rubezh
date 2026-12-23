@@ -219,6 +219,7 @@ const PARTNERS_GROUP = "Партнёры";
 const MAX_BOT_GROUP = "Бот MAX";
 
 const PAYMENTS_GROUP = "Платежи";
+const FINANCE_GROUP = "Бухгалтерия";
 
 const CONTENT_GROUP = "Баланс игры";
 
@@ -1346,6 +1347,16 @@ export const SETTINGS = {
     { min: 1, max: 60, unit: ["день", "дня", "дней"] },
     5,
   ),
+  financeMyProjectUrl: {
+    key: "finance.my-project-url",
+    group: FINANCE_GROUP,
+    title: "Ссылка на кабинет «Мой проект»",
+    hint: "Кнопка в сообщениях бота об отчёте и выплате участнику проекта. Нужна полная ссылка https://… Пусто — сообщение без кнопки",
+    kind: "url",
+    schema: urlSchema,
+    fromEnv: () => null,
+    fallback: "",
+  } satisfies SettingDefinition<string>,
    * Рельс публикации баланса (docs/19-content-admin.md §4.3, tasks/T-0306): без свежей зелёной проверки черновик не
    * публикуется. Выключение — осознанное и временное, например когда sim-worker недоступен, а баланс нужно
    * поправить срочно: каждая публикация в обход проверки помечается в аудите. Только из панели — в `.env` ключа нет.
