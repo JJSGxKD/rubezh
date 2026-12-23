@@ -59,7 +59,7 @@ export class RetentionJob implements OnApplicationBootstrap, OnModuleDestroy {
     try {
       // Планировщик с тем же id идемпотентен: перезапуск и соседние реплики не
       // заводят второе расписание.
-      await this.queue.upsertJobScheduler("hourly", { every: EVERY_MS }, { name: "purge" });
+      await this.queue.upsertJobScheduler("hourly", { every: EVERY_MS }, { name: "purge", opts: { removeOnComplete: 100, removeOnFail: 100 } });
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({ module: "retention", event: "schedule_failed", reason: error instanceof Error ? error.message : "unknown" }));
     }
