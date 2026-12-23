@@ -341,6 +341,10 @@ describe("сборщик: чтение счётчиков", () => {
   });
 
   it("параллельные collect и flush не пишут отложенное дважды", async () => {
+    // flush() использует текущее системное время; фиксируем часы теста,
+    // чтобы cleanup не удалял фиктивные ноябрьские данные по реальной дате CI.
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
     const r = rig({ answers: [[up("main", KEY1, 100)], [], []] });
     r.repository.failAdds = 1;
     await r.collector.collect(at(0));
