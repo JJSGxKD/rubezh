@@ -24,8 +24,8 @@ WITH "adjustment_period" AS (
   -- Журнал не разрешает новые проводки в закрытый месяц. Корректировку кладём в ближайший незакрытый месяц.
   SELECT months.month_start AS month_start, to_char(months.month_start, 'YYYY-MM')::char(7) AS period
   FROM generate_series(
-    date_trunc('month', now()),
-    date_trunc('month', now()) + interval '120 months',
+    date_trunc('month', now() AT TIME ZONE 'UTC'),
+    date_trunc('month', now() AT TIME ZONE 'UTC') + interval '120 months',
     interval '1 month'
   ) AS months(month_start)
   WHERE NOT EXISTS (
@@ -44,7 +44,7 @@ WITH "adjustment_period" AS (
     l."lender",
     o."operation_id",
     o."created_by",
-    adjustment."month_start" AS "at",
+    adjustment."month_start" AT TIME ZONE 'UTC' AS "at",
     adjustment."period"
   FROM "ledger_loan" l
   JOIN "ledger_operation" o ON o."operation_id" = l."operation_id" AND o."status" = 'posted'
