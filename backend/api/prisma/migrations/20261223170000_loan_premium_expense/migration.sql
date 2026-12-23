@@ -2,14 +2,14 @@
 -- Для новых займов строки добавляет сборщик операции; здесь заводим системную статью и переносим премии
 -- уже проведённых займов в журнал, чтобы сальдо обязательств совпало с остатком «тело + премия».
 INSERT INTO "ledger_article" ("article_id", "kind", "name", "system")
-VALUES ('loan_premium', 'expense', 'Проценты по займу', TRUE)
+VALUES ('loan_premium', 'expense'::"LedgerArticleKind", 'Проценты по займу', TRUE)
 ON CONFLICT ("article_id") DO NOTHING;
 
 -- Счёт статьи в каждой валюте, в которой уже есть заём с премией.
 INSERT INTO "ledger_account" ("account_id", "type", "currency", "name", "article_id")
 SELECT DISTINCT
   'expense.loan_premium.' || l."currency",
-  'expense',
+  'expense'::"LedgerAccountType",
   l."currency",
   'Проценты по займу, ' || l."currency",
   'loan_premium'
