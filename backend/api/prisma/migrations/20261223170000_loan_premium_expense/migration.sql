@@ -22,7 +22,7 @@ ON CONFLICT ("account_id") DO NOTHING;
 -- Уже сторнированные займы не получают премию повторно. Уникальный source_key делает миграцию идемпотентной.
 WITH "adjustment_period" AS (
   -- Журнал не разрешает новые проводки в закрытый месяц. Корректировку кладём в ближайший незакрытый месяц.
-  SELECT to_char(month_start, 'YYYY-MM')::char(7) AS period
+  SELECT months.month_start AS month_start, to_char(months.month_start, 'YYYY-MM')::char(7) AS period
   FROM generate_series(
     date_trunc('month', now()),
     date_trunc('month', now()) + interval '120 months',
