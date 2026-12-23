@@ -102,6 +102,10 @@ export class BotNotifySender {
     if (text === null) return skipped("bad_payload");
     // У каждого напоминания кнопка выхода: без неё игрок мог бы только терпеть.
     let message: OutgoingMessage = rule.reminder === true ? { ...text, action: REMINDER_OFF_ACTION } : text;
+    // Финансовые уведомления ведут в кабинет участника, а не в игру. Без настроенного URL кнопки нет.
+    if ((job.kind === "finance_report" || job.kind === "finance_payout") && this.panel.get(SETTINGS.financeMyProjectUrl) !== "") {
+      message = { ...message, button: { text: "Открыть «Мой проект»", url: this.panel.get(SETTINGS.financeMyProjectUrl) } };
+    }
     // Дубль — то, что бот пишет сам: звук и тихие часы решает политика. Решение до окна потолка:
     // отложенное задание окна не занимает.
     const decision = await this.policy?.decide({ accountId: job.accountId, origin: "bot", reminder: rule.reminder === true }, now);

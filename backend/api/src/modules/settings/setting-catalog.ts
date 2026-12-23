@@ -219,6 +219,7 @@ const PARTNERS_GROUP = "Партнёры";
 const MAX_BOT_GROUP = "Бот MAX";
 
 const PAYMENTS_GROUP = "Платежи";
+const FINANCE_GROUP = "Бухгалтерия";
 
 const TELEGRAM_AFFILIATE_GROUP = "Партнёрка Telegram";
 const CONTENT_GROUP = "Баланс игры";
@@ -1334,6 +1335,29 @@ export const SETTINGS = {
     { min: 0, max: 100_000, unit: ["доллар", "доллара", "долларов"] },
     200,
   ),
+  /**
+   * Подтверждение отчёта месяца участником (docs/35-stage4-plan.md Р222, tasks/T-0469): сколько суток с закрытия
+   * участнику даётся на подтверждение. Молчит дольше — владелец может выплатить с причиной; оспорил — только с
+   * причиной, в любой день. Число читается на момент выплаты: правка в панели действует сразу.
+   */
+  financeConfirmDays: integer(
+    "finance.confirm-days",
+    PAYMENTS_GROUP,
+    "Срок подтверждения отчёта участником",
+    "Сколько суток после закрытия месяца участник может молчать: пока срок идёт, выплата ему ждёт подтверждения; когда прошёл, владелец может выплатить с причиной. Тому, кто оспорил отчёт, владелец платит только с причиной — в любой день",
+    { min: 1, max: 60, unit: ["день", "дня", "дней"] },
+    5,
+  ),
+  financeMyProjectUrl: {
+    key: "finance.my-project-url",
+    group: FINANCE_GROUP,
+    title: "Ссылка на кабинет «Мой проект»",
+    hint: "Кнопка в сообщениях бота об отчёте и выплате участнику проекта. Нужна полная ссылка https://… Пусто — сообщение без кнопки",
+    kind: "url",
+    schema: urlSchema,
+    fromEnv: () => null,
+    fallback: "",
+  } satisfies SettingDefinition<string>,
   /**
    * Программа Telegram для Mini App бота (Р97, tasks/T-0072; core.telegram.org/api/bots/referrals):
    * процент и срок — справочные числа для бухгалтерии (WP50), саму программу они не меняют. Telegram

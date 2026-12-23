@@ -142,6 +142,26 @@ describe("дубль уведомлений в бота", () => {
     expect(s.messenger.sent).toHaveLength(1);
   });
 
+  it("финансовые уведомления используют отдельный выбор игрока и ссылку на кабинет «Мой проект»", async () => {
+    s = setup({ "finance.my-project-url": "https://example.com/my-project" });
+    const target = await player(s);
+    s.settings.set("bot.teamMessage", false);
+    const report: BotNotifyJob = {
+      notificationId: randomUUID(),
+      accountId: target.accountId,
+      kind: "finance_report",
+      payload: { period: "2026-11", state: "ready", amountRub: "100.00", reason: null },
+    };
+    expect(botRuleOf("finance_report")).toMatchObject({ setting: "bot.financeReports", byDefault: true });
+    expect(await s.sender.deliver(report, NOW)).toEqual({ status: "sent" });
+    expect(s.messenger.sent[0]?.message.button).toEqual({ text: "Открыть «Мой проект»", url: "https://example.com/my-project" });
+
+    s.settings.set("bot.financeReports", false);
+    const next = { ...report, notificationId: randomUUID() };
+    expect(await s.sender.deliver(next, NOW)).toEqual({ status: "skipped", reason: "opted_out" });
+    expect(s.messenger.sent).toHaveLength(1);
+  });
+
   it("потолок вида: вторая заявка за час ждёт в ленте, повтор того же задания проходит, сообщение команды — без потолка", async () => {
     const target = await player(s);
     const first = request(target.accountId);

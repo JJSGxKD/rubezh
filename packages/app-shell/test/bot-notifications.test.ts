@@ -31,14 +31,14 @@ async function storeWith(saved: string | null) {
   return { store: useBotNotifications, values };
 }
 
-function choice(state: { friendRequest: boolean; friendGift: boolean; teamMessage: boolean; reminders: boolean }) {
-  return { friendRequest: state.friendRequest, friendGift: state.friendGift, teamMessage: state.teamMessage, reminders: state.reminders };
+function choice(state: { friendRequest: boolean; friendGift: boolean; teamMessage: boolean; financeReports: boolean; reminders: boolean }) {
+  return { friendRequest: state.friendRequest, friendGift: state.friendGift, teamMessage: state.teamMessage, financeReports: state.financeReports, reminders: state.reminders };
 }
 
 describe("выбор дубля в бота на устройстве", () => {
   it("переключатели — заявки, подарки, сообщения команды и напоминания; о версиях бот не пишет", async () => {
     const { BOT_NOTIFY_KEYS } = await import("../src/state/bot-notifications");
-    expect([...BOT_NOTIFY_KEYS]).toEqual(["friendRequest", "friendGift", "teamMessage", "reminders"]);
+    expect([...BOT_NOTIFY_KEYS]).toEqual(["friendRequest", "friendGift", "teamMessage", "financeReports", "reminders"]);
   });
 
   it("напоминания по умолчанию включены, ключ аккаунта — bot.reminders", async () => {
@@ -52,7 +52,7 @@ describe("выбор дубля в бота на устройстве", () => {
 
   it("выбор, сохранённый до напоминаний, не сбрасывается: новый ключ берёт умолчание", async () => {
     const { store } = await storeWith(JSON.stringify({ friendRequest: false, friendGift: true, teamMessage: false }));
-    expect(choice(store.getState())).toEqual({ friendRequest: false, friendGift: true, teamMessage: false, reminders: true });
+    expect(choice(store.getState())).toEqual({ friendRequest: false, friendGift: true, teamMessage: false, financeReports: false, reminders: true });
   });
 
   it("выключенные напоминания запоминаются на устройстве и применяются с другого устройства аккаунта", async () => {
@@ -79,11 +79,11 @@ describe("выбор дубля в бота на устройстве", () => {
   it("при записи прежнее поле updates отбрасывается", async () => {
     const { store, values } = await storeWith(JSON.stringify({ friendRequest: false, friendGift: true, teamMessage: false, updates: false }));
     expect(store.getState().toggle("teamMessage")).toBe(true);
-    expect(JSON.parse(values["bh.bot-notifications.v1"] ?? "{}")).toEqual({ friendRequest: false, friendGift: true, teamMessage: true, reminders: true });
+    expect(JSON.parse(values["bh.bot-notifications.v1"] ?? "{}")).toEqual({ friendRequest: false, friendGift: true, teamMessage: true, financeReports: false, reminders: true });
   });
 
   it("битое значение — умолчания", async () => {
     const { store } = await storeWith(JSON.stringify({ friendRequest: "да" }));
-    expect(choice(store.getState())).toEqual({ friendRequest: true, friendGift: false, teamMessage: true, reminders: true });
+    expect(choice(store.getState())).toEqual({ friendRequest: true, friendGift: false, teamMessage: true, financeReports: true, reminders: true });
   });
 });

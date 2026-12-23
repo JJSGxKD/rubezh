@@ -40,6 +40,7 @@ export const ACCOUNT_SETTING_KEYS = [
   "bot.friendRequest",
   "bot.friendGift",
   "bot.teamMessage",
+  "bot.financeReports",
   "bot.reminders",
 ] as const;
 
@@ -206,6 +207,8 @@ function currentValue(key: AccountSettingKey): AccountSettingValue {
       return useBotNotifications.getState().friendGift;
     case "bot.teamMessage":
       return useBotNotifications.getState().teamMessage;
+    case "bot.financeReports":
+      return useBotNotifications.getState().financeReports;
     case "bot.reminders":
       return useBotNotifications.getState().reminders;
   }
@@ -234,6 +237,8 @@ function isOwnChoice(key: AccountSettingKey): boolean {
       return currentValue(key) !== BOT_NOTIFY_DEFAULTS.friendGift;
     case "bot.teamMessage":
       return currentValue(key) !== BOT_NOTIFY_DEFAULTS.teamMessage;
+    case "bot.financeReports":
+      return currentValue(key) !== BOT_NOTIFY_DEFAULTS.financeReports;
     case "bot.reminders":
       return currentValue(key) !== BOT_NOTIFY_DEFAULTS.reminders;
   }

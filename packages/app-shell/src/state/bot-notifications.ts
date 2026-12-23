@@ -22,7 +22,7 @@ import { reportError, track, useShell } from "./shell";
  * импорт замкнул бы их друг на друга.
  */
 
-export const BOT_NOTIFY_DEFAULTS = { friendRequest: true, friendGift: false, teamMessage: true, reminders: true } as const;
+export const BOT_NOTIFY_DEFAULTS = { friendRequest: true, friendGift: false, teamMessage: true, financeReports: true, reminders: true } as const;
 
 export type BotNotifyKey = keyof typeof BOT_NOTIFY_DEFAULTS;
 export type BotNotifySettings = Record<BotNotifyKey, boolean>;
@@ -32,12 +32,13 @@ export const BOT_NOTIFY_ACCOUNT_KEYS = {
   friendRequest: "bot.friendRequest",
   friendGift: "bot.friendGift",
   teamMessage: "bot.teamMessage",
+  financeReports: "bot.financeReports",
   reminders: "bot.reminders",
 } as const satisfies Record<BotNotifyKey, string>;
 
 export type BotNotifyAccountKey = (typeof BOT_NOTIFY_ACCOUNT_KEYS)[BotNotifyKey];
 
-export const BOT_NOTIFY_KEYS: readonly BotNotifyKey[] = ["friendRequest", "friendGift", "teamMessage", "reminders"];
+export const BOT_NOTIFY_KEYS: readonly BotNotifyKey[] = ["friendRequest", "friendGift", "teamMessage", "financeReports", "reminders"];
 
 const STORAGE_KEY = "bh.bot-notifications.v1";
 /**
@@ -45,7 +46,7 @@ const STORAGE_KEY = "bh.bot-notifications.v1";
  * (`updates`), — они отбрасываются, а остальной выбор не сбрасывается как битый.
  * Напоминания появились позже остальных: у выбора, сохранённого до них, поля нет, и оно берёт умолчание.
  */
-const schema = z.object({ friendRequest: z.boolean(), friendGift: z.boolean(), teamMessage: z.boolean(), reminders: z.optional(z.boolean()) });
+const schema = z.object({ friendRequest: z.boolean(), friendGift: z.boolean(), teamMessage: z.boolean(), financeReports: z.optional(z.boolean()), reminders: z.optional(z.boolean()) });
 type Stored = z.infer<typeof schema>;
 
 export interface BotNotifyStore extends BotNotifySettings {
@@ -79,11 +80,11 @@ export function botNotifyKeyOf(accountKey: string): BotNotifyKey | undefined {
 
 function readStored(): BotNotifySettings {
   const stored = value().read();
-  return { friendRequest: stored.friendRequest, friendGift: stored.friendGift, teamMessage: stored.teamMessage, reminders: stored.reminders ?? BOT_NOTIFY_DEFAULTS.reminders };
+  return { friendRequest: stored.friendRequest, friendGift: stored.friendGift, teamMessage: stored.teamMessage, financeReports: stored.financeReports ?? stored.teamMessage ?? BOT_NOTIFY_DEFAULTS.financeReports, reminders: stored.reminders ?? BOT_NOTIFY_DEFAULTS.reminders };
 }
 
 function persist(state: BotNotifySettings): void {
-  value().write({ friendRequest: state.friendRequest, friendGift: state.friendGift, teamMessage: state.teamMessage, reminders: state.reminders });
+  value().write({ friendRequest: state.friendRequest, friendGift: state.friendGift, teamMessage: state.teamMessage, financeReports: state.financeReports, reminders: state.reminders });
 }
 
 function value(): ReturnType<typeof createPersistedValue<Stored>> {
