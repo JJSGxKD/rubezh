@@ -256,7 +256,25 @@ export class OperationsService {
     if (input.kind === "reversal") {
       const problems = commonProblems(input, new Date());
       if (problems.length > 0) throw invalid(problems);
-      entryId = (await this.ledger.reverse(input.sourceKey, sourceKey, new Date(input.at), input.note, ledgerActor)).entryId;
+      // Повтор после сбоя между сторно и отметкой операции продолжает работу, а не пытается сторнировать второй раз.
+      if (await this.repository.entryExists(sourceKey)) {
+        entryId = (await this.repository.entriesBySource([sourceKey])).get(sourceKey)?.entryId ?? "";
+      } else {
+        entryId = (await this.ledger.reverse(input.sourceKey, sourceKey, new Date(input.at), input.note, ledgerActor)).entryId;
+      }
+      // У займов, проведённых до миграции T-0469, премия лежит отдельной проводкой.
+      // Сторно исходного займа должно сторнировать и её; у новых займов премия уже в op:<id>.
+      if (input.sourceKey.startsWith("op:")) {
+        const originalOperationId = input.sourceKey.slice("op:".length);
+        const loan = (await this.repository.loansOf([originalOperationId])).get(originalOperationId);
+        if (loan !== undefined && loan.premium > 0n) {
+          const premiumSource = `loan-premium:${loan.loanId}`;
+          const premiumReversalSource = `${sourceKey}:loan-premium`;
+          if (await this.repository.entryExists(premiumSource) && !(await this.repository.entryExists(premiumReversalSource))) {
+            await this.ledger.reverse(premiumSource, premiumReversalSource, new Date(input.at), `Сторно премии займа: ${input.note}`, ledgerActor);
+          }
+        }
+      }
     } else {
       const result = await this.build(operationId, input, await this.loadChart(), new Date());
       if (!result.ok) throw invalid(result.problems);
