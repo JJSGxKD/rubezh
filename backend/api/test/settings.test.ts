@@ -128,6 +128,14 @@ describe("каталог настроек", () => {
     expect(SETTINGS.chatGeneral.schema.safeParse("@team").success).toBe(false);
     expect(SETTINGS.chatGeneral.schema.safeParse("-100:").success).toBe(false);
   });
+
+  it("ссылка на кабинет «Мой проект» — https или пусто; небезопасные схемы не проходят", () => {
+    expect(SETTINGS.financeMyProjectUrl.key).toBe("finance.my-project-url");
+    expect(SETTINGS.financeMyProjectUrl.schema.safeParse("https://example.com/my-project").success).toBe(true);
+    expect(SETTINGS.financeMyProjectUrl.schema.safeParse("").success).toBe(true);
+    expect(SETTINGS.financeMyProjectUrl.schema.safeParse("http://example.com").success).toBe(false);
+    expect(SETTINGS.financeMyProjectUrl.schema.safeParse("javascript:alert(1)").success).toBe(false);
+  });
 });
 
 describe("лента событий (T-0174)", () => {
