@@ -36,7 +36,7 @@ function choice(state: { friendRequest: boolean; friendGift: boolean; teamMessag
 }
 
 describe("выбор дубля в бота на устройстве", () => {
-  it("переключатели — заявки, подарки, сообщения команды и напоминания; о версиях бот не пишет", async () => {
+  it("переключатели — заявки, подарки, сообщения команды, финансовые отчёты и напоминания; о версиях бот не пишет", async () => {
     const { BOT_NOTIFY_KEYS } = await import("../src/state/bot-notifications");
     expect([...BOT_NOTIFY_KEYS]).toEqual(["friendRequest", "friendGift", "teamMessage", "financeReports", "reminders"]);
   });
@@ -73,7 +73,7 @@ describe("выбор дубля в бота на устройстве", () => {
 
   it("выбор, сохранённый вместе с прежним полем updates, читается без сброса остальных", async () => {
     const { store } = await storeWith(JSON.stringify({ friendRequest: false, friendGift: true, teamMessage: false, updates: false }));
-    expect(choice(store.getState())).toEqual({ friendRequest: false, friendGift: true, teamMessage: false, reminders: true });
+    expect(choice(store.getState())).toEqual({ friendRequest: false, friendGift: true, teamMessage: false, financeReports: false, reminders: true });
   });
 
   it("при записи прежнее поле updates отбрасывается", async () => {
