@@ -14,6 +14,7 @@ import { AchievementsService } from "../src/modules/achievements/achievements.se
 import { isVipActive } from "../src/modules/achievements/emblem-rules.js";
 import { PrismaEmblemsRepository } from "../src/modules/achievements/emblems.repository.js";
 import { EmblemsService } from "../src/modules/achievements/emblems.service.js";
+import { PrismaAppearanceGrantsRepository } from "../src/modules/appearance/appearance-grants.repository.js";
 import { PrismaAppearanceRepository } from "../src/modules/appearance/appearance.repository.js";
 import { AppearanceService } from "../src/modules/appearance/appearance.service.js";
 import { secretKey, signAccessToken } from "../src/modules/auth/access-token.js";
@@ -159,7 +160,7 @@ describe.skipIf(!live)("карточка игрока на живых Postgres �
     const tasks = new TasksService(new PrismaTasksRepository(prisma), wallet, new RunsHooks(), rolesStub, unused, unused, unused);
     const emblemsRepository = new PrismaEmblemsRepository(prisma);
     const emblems = new EmblemsService(tasks, emblemsRepository, new PrismaAchievementsRepository(prisma), panelSettings());
-    const appearance = new AppearanceService(tasks, new PrismaAppearanceRepository(prisma), emblemsRepository);
+    const appearance = new AppearanceService(tasks, new PrismaAppearanceRepository(prisma), emblemsRepository, new PrismaAppearanceGrantsRepository(prisma));
     identity.provide({ of: async (ids) => await emblems.of(ids) }, IDENTITY_SOURCES.emblem);
     identity.provide({ of: async (ids) => await appearance.of(ids) }, IDENTITY_SOURCES.appearance);
     identity.provide(publicIdSource(accounts), IDENTITY_SOURCES.publicId);
