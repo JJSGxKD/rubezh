@@ -20,7 +20,22 @@ ON CONFLICT ("account_id") DO NOTHING;
 
 -- Историческая премия проводится один раз отдельной проводкой: дебет расхода, кредит обязательства займа.
 -- Уже сторнированные займы не получают премию повторно. Уникальный source_key делает миграцию идемпотентной.
-WITH "legacy_premiums" AS (
+WITH "adjustment_period" AS (
+  -- Журнал не разрешает новые проводки в закрытый месяц. Корректировку кладём в ближайший незакрытый месяц.
+  SELECT to_char(month_start, 'YYYY-MM')::char(7) AS period
+  FROM generate_series(
+    date_trunc('month', now()),
+    date_trunc('month', now()) + interval '120 months',
+    interval '1 month'
+  ) AS month_start
+  WHERE NOT EXISTS (
+    SELECT 1 FROM "ledger_period" p
+    WHERE p."period" = to_char(month_start, 'YYYY-MM') AND p."status" = 'closed'
+  )
+  ORDER BY month_start
+  LIMIT 1
+),
+"legacy_premiums" AS (
   SELECT
     l."loan_id",
     l."account_id",
@@ -29,11 +44,12 @@ WITH "legacy_premiums" AS (
     l."lender",
     o."operation_id",
     o."created_by",
-    e."at",
-    e."period"
+    now() AS "at",
+    adjustment."period"
   FROM "ledger_loan" l
   JOIN "ledger_operation" o ON o."operation_id" = l."operation_id" AND o."status" = 'posted'
   JOIN "ledger_entry" e ON e."source_key" = o."source_key"
+  CROSS JOIN "adjustment_period" adjustment
   WHERE l."premium" > 0
     AND NOT EXISTS (SELECT 1 FROM "ledger_entry" r WHERE r."reversal_of" = e."entry_id")
     AND NOT EXISTS (SELECT 1 FROM "ledger_entry" p WHERE p."source_key" = 'loan-premium:' || l."loan_id"::text)
