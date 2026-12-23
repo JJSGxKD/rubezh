@@ -254,6 +254,13 @@ describe("сборщик «выплата»: каждому получателю
     expect(findEntryProblems(operation.draft, accountsOf(operation))).toEqual([]);
   });
 
+  it("транш займа ограничен сальдо обязательства, включая отдельно учтённую премию", () => {
+    const loanFacts = facts({ owed: 5_000_000n, currency: "USDT", debtAccountId: "loan.ivan.USDT", debtBalance: 4_000_000n, confirmation: null, label: "Иван" });
+    const tooMuch = problemsOf({ ...PAYOUT, payee: `loan:${LOAN_ID}`, from: "exchange.usdt", amount: "5" }, loanFacts);
+    expect(tooMuch.join(" ")).toContain("остатка долга");
+    expect(problemsOf({ ...PAYOUT, payee: `loan:${LOAN_ID}`, from: "exchange.usdt", amount: "4" }, loanFacts)).toEqual([]);
+  });
+
   it("владельцу — на счёт «Выплаты владельцу» в валюте места; счёт заводится сборкой, подтверждения не нужны", () => {
     const ownerFacts = facts({ owed: null, currency: null, debtAccountId: null, debtBalance: 0n, confirmation: null, label: "Владелец" });
     const operation = built({ ...PAYOUT, payee: "owner", from: "exchange.usdt", amount: "120.5" }, ownerFacts);
@@ -391,6 +398,7 @@ describe("факты месяца для выплаты", () => {
     const repository = repoWithClosedMonth({ taxMinor: 16_000n, loans: [{ loanId: LOAN_ID, lender: "Иван", currency: "USDT", trancheMinor: 5_000_000n }], ownerUsdCents: 12_000n });
     repository.balances.set("liability.tax.RUB", 16_000n);
     repository.loans.set(LOAN_ID, { loanId: LOAN_ID, accountId: "loan.ivan.USDT", currency: "USDT", lender: "Иван" });
+    repository.balances.set("loan.ivan.USDT", 5_000_000n);
 
     const tax = await loadPayoutFacts(repository, settings, { ...PAYOUT, payee: "tax" }, DAY_2);
     expect(tax).toMatchObject({ inReport: true, owed: 16_000n, currency: "RUB", debtAccountId: "liability.tax.RUB", debtBalance: 16_000n, confirmation: null });
