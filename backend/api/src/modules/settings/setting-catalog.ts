@@ -219,7 +219,6 @@ const PARTNERS_GROUP = "Партнёры";
 const MAX_BOT_GROUP = "Бот MAX";
 
 const PAYMENTS_GROUP = "Платежи";
-const FINANCE_GROUP = "Бухгалтерия";
 
 const TELEGRAM_AFFILIATE_GROUP = "Партнёрка Telegram";
 const CONTENT_GROUP = "Баланс игры";
@@ -1350,7 +1349,7 @@ export const SETTINGS = {
   ),
   financeMyProjectUrl: {
     key: "finance.my-project-url",
-    group: FINANCE_GROUP,
+    group: PAYMENTS_GROUP,
     title: "Ссылка на кабинет «Мой проект»",
     hint: "Кнопка в сообщениях бота об отчёте и выплате участнику проекта. Нужна полная ссылка https://… Пусто — сообщение без кнопки",
     kind: "url",
