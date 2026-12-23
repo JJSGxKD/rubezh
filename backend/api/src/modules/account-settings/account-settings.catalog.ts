@@ -97,6 +97,11 @@ export function readStored(raw: unknown): AccountSettingValues {
     const value = settingSpec(key)?.schema.safeParse(entry.value);
     if (value?.success === true) values[key] = { value: value.data, at: entry.at };
   }
+  // Новый отдельный переключатель финансовых уведомлений наследует прежний выбор «Сообщения команды»
+  // только для аккаунтов, у которых ещё нет собственного значения.
+  if (values["bot.financeReports"] === undefined && values["bot.teamMessage"] !== undefined) {
+    values["bot.financeReports"] = { ...values["bot.teamMessage"] };
+  }
   return values;
 }
 
