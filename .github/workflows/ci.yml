@@ -102,6 +102,14 @@ jobs:
       # Воркер симуляции (tasks/T-0302) — второй образ релиза: поломка его
       # Dockerfile должна выясняться на PR, а не при публикации.
       - run: docker build --file apps/sim-worker/Dockerfile --tag rubezh-sim-worker:pr .
+      # Production-инфраструктурные образы собираются здесь же на каждом PR.
+      # Раньше backup/Caddy/Xray собирались только на сервере при deploy,
+      # поэтому ошибка Dockerfile или недоступная версия пакета ломала уже
+      # post-merge выкат.
+      - run: docker build --file infra/prod/backup/Dockerfile --tag rubezh-backup:pr infra/prod/backup
+      - run: docker build --file infra/prod/caddy/Dockerfile --tag rubezh-caddy:pr infra/prod/caddy
+      - run: docker build --file infra/prod/xray/Dockerfile --tag rubezh-xray:pr infra/prod/xray
+
       # Карточки бота рисуются системными шрифтами: без шрифта в образе — или
       # когда resvg его не находит — текст пропадает целиком, а тесты на машине
       # с Windows этого не видят. Поэтому карточка рисуется в самом образе.
