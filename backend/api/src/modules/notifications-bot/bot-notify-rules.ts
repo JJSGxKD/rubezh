@@ -51,8 +51,8 @@ export const BOT_NOTIFY: Partial<Record<NotificationKind, BotNotifyRule>> = {
   pass_closed: { setting: "bot.teamMessage", byDefault: true, throttleSec: 0 },
   // Отчёт месяца готов, выплачено, отчёт отозван (Р222, T-0469): о деньгах участника проекта, редкое и адресное —
   // тот же ключ игрока, что у сообщения команды, и без потолка. Свой ключ — отдельным решением владельца.
-  finance_report: { setting: "bot.teamMessage", byDefault: true, throttleSec: 0 },
-  finance_payout: { setting: "bot.teamMessage", byDefault: true, throttleSec: 0 },
+  finance_report: { setting: "bot.financeReports", byDefault: true, throttleSec: 0 },
+  finance_payout: { setting: "bot.financeReports", byDefault: true, throttleSec: 0 },
   // Три напоминания — один ключ игрока и одно окно потолка на все: одно сообщение
   // в сутки, как бы ни совпали виды. Умолчание «включено»: писать можно только тому,
   // кто сам разрешил боту, а каждое сообщение несёт кнопку выхода.
