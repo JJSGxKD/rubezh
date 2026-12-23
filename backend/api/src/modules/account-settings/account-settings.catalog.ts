@@ -47,8 +47,6 @@ export const ACCOUNT_SETTINGS: Record<string, AccountSettingSpec> = {
   "bot.teamMessage": { schema: z.boolean(), merge: "latest" },
   /** отдельный выбор для финансовых отчётов и выплат участнику проекта (T-0469) */
   "bot.financeReports": { schema: z.boolean(), merge: "latest" },
-  /** финансовые отчёты и уведомления о выплатах участнику проекта (T-0469) */
-  "bot.financeReports": { schema: z.boolean(), merge: "latest" },
   /** напоминания бота: обогнали в сезоне, сезон закрывается, награда дня — один ключ на три вида (tasks/T-0128) */
   "bot.reminders": { schema: z.boolean(), merge: "latest" },
 };
