@@ -97,7 +97,7 @@ export interface PayoutCheck {
 const currencyWord = (currency: string): string => (currency === "RUB" ? "в рублях" : `в валюте ${currency}`);
 
 /** Сколько ещё можно выплатить: что месяц должен минус выплаченное, но не больше сальдо обязательства. */
-export function remainingOf(payee: Payee["kind"], facts: PayoutFacts): bigint | null {
+export function remainingOf(_payee: Payee["kind"], facts: PayoutFacts): bigint | null {
   if (facts.owed === null) return null;
   const monthly = facts.owed > facts.paid ? facts.owed - facts.paid : 0n;
   const booked = facts.debtBalance > 0n ? facts.debtBalance : 0n;
