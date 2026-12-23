@@ -44,7 +44,7 @@ WITH "adjustment_period" AS (
     l."lender",
     o."operation_id",
     o."created_by",
-    now() AS "at",
+    adjustment."month_start" AS "at",
     adjustment."period"
   FROM "ledger_loan" l
   JOIN "ledger_operation" o ON o."operation_id" = l."operation_id" AND o."status" = 'posted'
