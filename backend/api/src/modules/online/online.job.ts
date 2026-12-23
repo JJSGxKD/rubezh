@@ -42,7 +42,7 @@ export class OnlineJob implements OnApplicationBootstrap, OnModuleDestroy {
     this.worker.on("error", (error) => this.logger.warn(JSON.stringify({ module: "online", event: "worker_error", reason: error.message })));
     try {
       // Планировщик с тем же id идемпотентен: перезапуск и соседние реплики не заводят второе расписание.
-      await this.queue.upsertJobScheduler("recount", { every: EVERY_MS }, { name: "recount" });
+      await this.queue.upsertJobScheduler("recount", { every: EVERY_MS }, { name: "recount", opts: { removeOnComplete: 100, removeOnFail: 100 } });
     } catch (error: unknown) {
       this.logger.warn(JSON.stringify({ module: "online", event: "schedule_failed", reason: error instanceof Error ? error.message : "unknown" }));
     }
