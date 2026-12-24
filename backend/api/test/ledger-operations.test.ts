@@ -554,6 +554,7 @@ const ARTICLE_VIEWS: ArticleView[] = [
   { articleId: "vps", kind: "expense", name: "Сервер (VPS)", system: false, archived: false },
   { articleId: "fee_withdrawal", kind: "expense", name: "Комиссия вывода", system: true, archived: false },
   { articleId: "fee_exchange", kind: "expense", name: "Комиссия обмена", system: true, archived: false },
+  { articleId: "loan_premium", kind: "expense", name: "Проценты по займу", system: true, archived: false },
   { articleId: "ads_adsgram", kind: "income", name: "Реклама: AdsGram", system: false, archived: false },
 ];
 
@@ -1053,7 +1054,7 @@ describe("OperationsService: виды операций целиком", () => {
     expect(repository.accountsCreated).toBe(1);
     expect(repository.loans.size).toBe(2);
     expect(ledger.balanceOf("bank.rub")).toBe(15_000_000n);
-    expect(ledger.balanceOf("loan.ivan-petrov.RUB")).toBe(-15_000_000n);
+    expect(ledger.balanceOf("loan.ivan-petrov.RUB")).toBe(-16_000_000n);
   });
 
   it("у черновика займа строки условий ещё нет — она появляется вместе с проводкой", async () => {
