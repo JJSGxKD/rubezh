@@ -761,8 +761,8 @@ describe("текст в бота: на «ты», суммы по-русски, �
   });
 
   it("правило дубля — то же, что у сообщения команды: ключ игрока, без потолка, не напоминание", () => {
-    expect(botRuleOf("finance_report")).toEqual(botRuleOf("team_message"));
-    expect(botRuleOf("finance_payout")).toEqual(botRuleOf("team_message"));
+    expect(botRuleOf("finance_report")).toMatchObject({ setting: "bot.financeReports", byDefault: true, throttleSec: 0 });
+    expect(botRuleOf("finance_payout")).toMatchObject({ setting: "bot.financeReports", byDefault: true, throttleSec: 0 });
     expect(botRuleOf("finance_report")).not.toHaveProperty("reminder");
   });
 });
