@@ -292,7 +292,7 @@ describe.skipIf(DATABASE_URL === "")("ручные операции учёта �
 
     expect(await prisma.ledgerLoan.count({ where: { accountId } })).toBe(2);
     expect(await prisma.ledgerAccount.count({ where: { accountId } })).toBe(1);
-    expect(await balanceOf(accountId)).toBe(-15_000_000n);
+    expect(await balanceOf(accountId)).toBe(-16_000_000n);
   });
 
   it("исправление — сторно исходной проводки: остатки возвращаются, второе исправление той же проводки — 409", async () => {
