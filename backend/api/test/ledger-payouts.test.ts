@@ -258,7 +258,7 @@ describe("сборщик «выплата»: каждому получателю
     const loanFacts = facts({ owed: 5_000_000n, currency: "USDT", debtAccountId: "loan.ivan.USDT", debtBalance: 4_000_000n, confirmation: null, label: "Иван" });
     const tooMuch = problemsOf({ ...PAYOUT, payee: `loan:${LOAN_ID}`, from: "exchange.usdt", amount: "5" }, loanFacts);
     expect(tooMuch.join(" ")).toContain("остатка долга");
-    expect(problemsOf({ ...PAYOUT, payee: `loan:${LOAN_ID}`, from: "exchange.usdt", amount: "4" }, loanFacts)).toEqual([]);
+    expect(result({ ...PAYOUT, payee: `loan:${LOAN_ID}`, from: "exchange.usdt", amount: "4" }, loanFacts).ok).toBe(true);
   });
 
   it("владельцу — на счёт «Выплаты владельцу» в валюте места; счёт заводится сборкой, подтверждения не нужны", () => {
