@@ -78,6 +78,7 @@ const ARTICLES: [string, ChartArticle][] = [
   article("vps", "Сервер (VPS)", "expense"),
   article("fee_withdrawal", "Комиссия вывода", "expense"),
   article("fee_exchange", "Комиссия обмена", "expense"),
+  article("loan_premium", "Проценты по займу", "expense"),
   article("old_costs", "Старые расходы", "expense", true),
   article("ads_adsgram", "Реклама: AdsGram", "income"),
 ];
@@ -279,7 +280,8 @@ describe("сборщики проводок: расход, поступлени�
   it("заём: место плюс, счёт-обязательство «Заём: кредитор» минус, условия — для строки займа", () => {
     const result = built({ kind: "loan", ...BASE, note: "Заём на закупку рекламы", to: "bank.rub", lender: "Иван Петров", amount: "100000", premium: "10000", repaymentBp: 2500 });
 
-    expect(linesOf(result.draft)).toEqual({ "bank.rub": 10_000_000n, "loan.ivan-petrov.RUB": -10_000_000n });
+    expect(linesOf(result.draft)).toEqual({ "bank.rub": 10_000_000n, "loan.ivan-petrov.RUB": -11_000_000n, "expense.loan_premium.RUB": 1_000_000n });
+    expect(result.articleAccounts).toEqual([{ articleId: "loan_premium", currency: "RUB" }]);
     expect(result.serviceAccounts).toEqual([{ accountId: "loan.ivan-petrov.RUB", type: "liability", currency: "RUB", name: "Заём: Иван Петров" }]);
     expect(result.loan).toEqual({ lender: "Иван Петров", accountId: "loan.ivan-petrov.RUB", currency: "RUB", principal: 10_000_000n, premium: 1_000_000n, repaymentBp: 2500 });
     expect(result.draft.meta).toMatchObject({ lender: "Иван Петров", premium: "10000.00", repaymentBp: 2500 });
@@ -552,6 +554,7 @@ const ARTICLE_VIEWS: ArticleView[] = [
   { articleId: "vps", kind: "expense", name: "Сервер (VPS)", system: false, archived: false },
   { articleId: "fee_withdrawal", kind: "expense", name: "Комиссия вывода", system: true, archived: false },
   { articleId: "fee_exchange", kind: "expense", name: "Комиссия обмена", system: true, archived: false },
+  { articleId: "loan_premium", kind: "expense", name: "Проценты по займу", system: true, archived: false },
   { articleId: "ads_adsgram", kind: "income", name: "Реклама: AdsGram", system: false, archived: false },
 ];
 
@@ -1051,7 +1054,7 @@ describe("OperationsService: виды операций целиком", () => {
     expect(repository.accountsCreated).toBe(1);
     expect(repository.loans.size).toBe(2);
     expect(ledger.balanceOf("bank.rub")).toBe(15_000_000n);
-    expect(ledger.balanceOf("loan.ivan-petrov.RUB")).toBe(-15_000_000n);
+    expect(ledger.balanceOf("loan.ivan-petrov.RUB")).toBe(-16_000_000n);
   });
 
   it("у черновика займа строки условий ещё нет — она появляется вместе с проводкой", async () => {

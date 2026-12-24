@@ -45,6 +45,8 @@ export const ACCOUNT_SETTINGS: Record<string, AccountSettingSpec> = {
   "bot.friendRequest": { schema: z.boolean(), merge: "latest" },
   "bot.friendGift": { schema: z.boolean(), merge: "latest" },
   "bot.teamMessage": { schema: z.boolean(), merge: "latest" },
+  /** отдельный выбор для финансовых отчётов и выплат участнику проекта (T-0469) */
+  "bot.financeReports": { schema: z.boolean(), merge: "latest" },
   /** напоминания бота: обогнали в сезоне, сезон закрывается, награда дня — один ключ на три вида (tasks/T-0128) */
   "bot.reminders": { schema: z.boolean(), merge: "latest" },
 };
@@ -92,6 +94,11 @@ export function readStored(raw: unknown): AccountSettingValues {
   for (const [key, entry] of Object.entries(parsed.data)) {
     const value = settingSpec(key)?.schema.safeParse(entry.value);
     if (value?.success === true) values[key] = { value: value.data, at: entry.at };
+  }
+  // Новый отдельный переключатель финансовых уведомлений наследует прежний выбор «Сообщения команды»
+  // только для аккаунтов, у которых ещё нет собственного значения.
+  if (values["bot.financeReports"] === undefined && values["bot.teamMessage"] !== undefined) {
+    values["bot.financeReports"] = { ...values["bot.teamMessage"] };
   }
   return values;
 }

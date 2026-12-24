@@ -284,14 +284,15 @@ describe.skipIf(DATABASE_URL === "")("ручные операции учёта �
     expect(account).toMatchObject({ type: "liability", currency: "RUB", name: `Заём: ${lender}`, place: null });
     const loan = await prisma.ledgerLoan.findUniqueOrThrow({ where: { operationId: draft.operationId } });
     expect(loan).toMatchObject({ lender, accountId, currency: "RUB", principal: 10_000_000n, premium: 1_000_000n, repaymentBp: 2500 });
-    expect(await balanceOf(accountId)).toBe(-10_000_000n);
+    expect(await balanceOf(accountId)).toBe(-11_000_000n);
+    expect(await balanceOf("expense.loan_premium.RUB")).toBe(1_000_000n);
 
     const second = await create(owner, { kind: "loan", note: `Ещё заём ${run}`, at: AT, to: bank, lender, amount: "50000", premium: "0", repaymentBp: 1000 });
     await operations.submit(owner, second.operationId);
 
     expect(await prisma.ledgerLoan.count({ where: { accountId } })).toBe(2);
     expect(await prisma.ledgerAccount.count({ where: { accountId } })).toBe(1);
-    expect(await balanceOf(accountId)).toBe(-15_000_000n);
+    expect(await balanceOf(accountId)).toBe(-16_000_000n);
   });
 
   it("исправление — сторно исходной проводки: остатки возвращаются, второе исправление той же проводки — 409", async () => {

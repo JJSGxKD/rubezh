@@ -3,8 +3,8 @@ id: T-0469
 title: Подтверждение отчёта участниками, выплаты и сообщения в боте
 epic: E15
 priority: P1
-status: ready
-owner:
+status: done
+owner: claude-10 / sonnet-5.5 / extra
 author: claude-lead-1
 size: M
 depends_on: [T-0468]
@@ -28,6 +28,32 @@ shared:
   - docs/22-analytics-and-metrics.md
   - docs/30-configuration-map.md
   - docs/37-accounting.md
+  - backend/api/src/modules/ledger/operations/operation-input.ts
+  - backend/api/src/modules/ledger/operations/operations.repository.ts
+  - backend/api/src/modules/ledger/operations/operations-notify.ts
+  - backend/api/src/modules/ledger/operations/approval.ts
+  - backend/api/src/modules/ledger/operations/builder-kit.ts
+  - backend/api/src/modules/ledger/periods/period-hooks.ts
+  - backend/api/src/modules/account-settings/account-settings.catalog.ts
+  - backend/api/src/modules/notifications-bot/bot-notify-sender.ts
+  - backend/api/test/ledger-operations.integration.test.ts
+  - backend/api/test/ledger-operations.test.ts
+  - backend/api/test/notifications-bot.test.ts
+  - backend/api/test/settings.test.ts
+  - packages/app-shell/src/i18n/ru-bot.json
+  - packages/app-shell/src/state/account-settings.ts
+  - packages/app-shell/src/state/bot-notifications.ts
+  - packages/app-shell/test/bot-notifications.test.ts
+  - backend/api/src/modules/notifications-bot/bot-notify-rules.ts
+  - backend/api/src/modules/notifications-bot/bot-notify-texts.ts
+  - backend/api/src/modules/wipe/wipe-plan.ts
+  - backend/api/test/wipe-plan.test.ts
+  - backend/api/test/admin-my-project.http.test.ts
+  - backend/api/test/helpers/memory-payouts.ts
+  - backend/api/test/route-permissions.test.ts
+  - packages/app-shell/src/screens/meta/notifications.tsx
+  - packages/app-shell/src/i18n/ru-account.json
+  - packages/app-shell/test/notifications.test.ts
 runner: any
 executor: sonnet-5.5
 effort: extra
@@ -79,6 +105,13 @@ batch: 5
   - выплата: «Выплачено 15 980,40 ₽ за ноябрь.»;
   - снятие закрытия: «Отчёт за ноябрь отозван на пересчёт: <причина>.»
   Тексты — на «ты» (`player-address.test.ts`), без повелительного «нужно».
+
+### Решения владельца от 23.12.2026
+
+1. В финансовые сообщения бота добавляется кнопка-ссылка на кабинет «Мой проект». Адрес задаётся отдельной настройкой `finance.my-project-url`; пустое значение отключает кнопку.
+2. Премия займа проводится при выдаче отдельной статьёй расходов `loan_premium` («Проценты по займу») и увеличивает обязательство перед кредитором. Существующие активные займы получают корректирующую проводку миграцией; при сторно такого займа сторнируется и корректировка.
+3. Финансовые уведомления получают отдельный ключ игрока `bot.financeReports`, независимый от `bot.teamMessage`. Для старых аккаунтов прежний выбор переносится при первом чтении нового ключа.
+4. Выплата владельцу не ограничивается суммой или пересчётом курса: незабранная часть остаётся в бюджете.
 
 ## Как сейчас
 
